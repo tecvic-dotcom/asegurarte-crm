@@ -17,7 +17,7 @@ export function AuthorSection() {
             width={600}
             height={623}
             loading="lazy"
-            className="w-full rounded-[28px] border border-line shadow-[0_30px_80px_-40px_rgba(42,34,245,0.9)]"
+            className="w-full rounded-[28px] border border-line shadow-[0_30px_80px_-40px_rgba(6,12,36,0.95)]"
           />
         </picture>
         <p className="mt-4 text-center font-display text-lg text-ink">Roberto Rodríguez</p>

@@ -18,7 +18,7 @@ export function FinalOffer() {
   return (
     <section id="comprar" className="glass-strong scroll-mt-6 overflow-hidden rounded-[28px]">
       <div className="grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(42,34,245,0.35),transparent_70%)] p-6 sm:p-10">
+        <div className="flex items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(70,105,210,0.4),transparent_70%)] p-6 sm:p-10">
           <PaqueteLibro className="w-full max-w-sm" />
         </div>
         <div className="p-6 sm:p-10">

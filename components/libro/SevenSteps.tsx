@@ -91,8 +91,8 @@ export function SevenSteps() {
                 style={{ height: `${4.5 + i * 1.6}rem` }}
                 className={`flex flex-1 flex-col items-center justify-start rounded-t-xl px-1 pt-2 text-center transition-[background,box-shadow,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-2 sm:pt-3 ${
                   elegido
-                    ? "bg-gradient-to-b from-brand-2 to-brand text-white shadow-[0_18px_40px_-14px_rgba(42,34,245,0.95)]"
-                    : "bg-bg-3 text-ink-soft hover:-translate-y-0.5 hover:bg-[#1a2160]"
+                    ? "bg-gradient-to-b from-brand-2 to-brand text-white shadow-[0_18px_40px_-14px_rgba(255,90,18,0.7)]"
+                    : "bg-bg-3 text-ink-soft hover:-translate-y-0.5 hover:bg-[#26396F]"
                 }`}
               >
                 <span className="font-display text-2xl leading-none sm:text-4xl">{i + 1}</span>

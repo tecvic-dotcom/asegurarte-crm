@@ -54,7 +54,7 @@ export function VideoPromo({
             <span className="absolute inset-x-0 bottom-0 h-1/5 bg-gradient-to-t from-black/90 to-transparent" aria-hidden="true" />
             <span
               aria-hidden="true"
-              className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-brand py-1.5 pr-4 pl-1.5 text-sm font-bold text-white shadow-[0_0_0_6px_rgba(42,34,245,0.3)] transition-transform duration-200 group-hover:scale-105"
+              className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-brand py-1.5 pr-4 pl-1.5 text-sm font-bold text-white shadow-[0_0_0_6px_rgba(255,90,18,0.3)] transition-transform duration-200 group-hover:scale-105"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand">
                 <svg viewBox="0 0 24 24" className="ml-0.5 h-4 w-4" fill="currentColor">

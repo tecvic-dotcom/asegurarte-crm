@@ -64,7 +64,7 @@ export function BookBundle() {
                 +
               </span>
             )}
-            <div className="rounded-t-[24px] bg-[radial-gradient(circle_at_50%_45%,rgba(42,34,245,0.35),transparent_70%)] px-6 pt-8 pb-6">
+            <div className="rounded-t-[24px] bg-[radial-gradient(circle_at_50%_45%,rgba(70,105,210,0.4),transparent_70%)] px-6 pt-8 pb-6">
               <ImagenAmpliable
                 {...pz.portada}
                 className="mx-auto block h-64 w-auto rounded-lg border border-white/10 shadow-[0_24px_50px_-18px_rgba(0,0,0,0.9)] sm:h-72"
