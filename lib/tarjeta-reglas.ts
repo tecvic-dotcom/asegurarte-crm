@@ -100,6 +100,7 @@ export const LUGAR_COTIZAR: Record<string, string> = {
   calculadora: "Debajo de la calculadora",
   herramientas: "Al final de «Herramientas y recursos»",
   videos: "Botón bajo cada video destacado",
+  historias: "Botón de las historias por ramo",
   faq: "Botón dentro de las preguntas frecuentes",
 };
 
