@@ -5,7 +5,20 @@ import { Icon } from "@iconify/react";
 import { crmAdjuntas, crmBonoAxa, ErrorCRM } from "@/lib/api";
 import { hoyLocal } from "@/lib/fechas";
 import { porPeriodo } from "@/lib/adjuntas-reglas";
-import { BANDA_INICIAL, avanceBono, avanceBonoReporte, mensualReporte, polizasReporte, trimestreEnCurso, type AvanceTrimestre, type RamoBono } from "@/lib/bono-bic";
+import {
+  BANDA_INICIAL,
+  aseguradosPorPoliza,
+  aseguradosPorTrimestre,
+  avanceBono,
+  avanceBonoReporte,
+  buscarAsegurados,
+  mensualReporte,
+  polizasReporte,
+  trimestreEnCurso,
+  type AseguradosTrimestre,
+  type AvanceTrimestre,
+  type RamoBono,
+} from "@/lib/bono-bic";
 import type { PagoNuevoAxa, PolizaAdjunta } from "@/lib/types";
 import { AvisoMigracion } from "./panel/AvisoMigracion";
 import { dinero } from "./panel/formato";
@@ -27,14 +40,26 @@ function leerBeta(): boolean {
   }
 }
 
-function textoBono(avances: Record<RamoBono, AvanceTrimestre[]>, anio: number, beta: boolean, corteGmm: string | null): string {
+function textoBono(
+  avances: Record<RamoBono, AvanceTrimestre[]>,
+  anio: number,
+  beta: boolean,
+  corteGmm: string | null,
+  asegGmm: AseguradosTrimestre[] | null,
+): string {
   const t: string[] = [`*Clara · Bono AXA (BIC ${anio}) · primera banda*`, beta ? "Agente Beta" : "Agente No Beta", ""];
   for (const r of RAMOS) {
     const b = BANDA_INICIAL[r];
     t.push(`*${b.nombre}*`);
     for (const a of avances[r]) {
       const estado = a.estado === "cerrado" ? "cerrado" : a.estado === "en_curso" ? "en curso" : "por venir";
-      const extra = r === "vida" ? ` · ${a.negocios}/${b.negociosNuevos} negocios nuevos` : "";
+      const ag = r === "gmm" && asegGmm ? asegGmm[a.trimestre - 1] : null;
+      const extra =
+        r === "vida"
+          ? ` · ${a.negocios}/${b.negociosNuevos} negocios nuevos`
+          : ag && ag.polizas
+            ? ` · ${ag.asegurados} asegurados nuevos${ag.conPdf < ag.polizas ? ` (${ag.conPdf} de ${ag.polizas} pólizas con PDF)` : ""}`
+            : "";
       t.push(`• ${a.etiqueta} (${a.meses}, ${estado}): ${dinero(a.prima)} de ${dinero(a.requisito)}${extra} → ${a.cumple ? "banda alcanzada ✅" : `faltan ${dinero(a.falta)}${r === "vida" && a.negociosFaltan ? ` y ${a.negociosFaltan} negocios` : ""}`}`);
     }
     t.push("");
@@ -104,6 +129,9 @@ export function BonoBIC() {
     [polizas, reporte, gmmReporte, anio],
   );
   const listaGmm = useMemo(() => (gmmReporte ? polizasReporte(reporte.filas, "gmm", anio) : []), [reporte, gmmReporte, anio]);
+  // Asegurados nuevos: del PDF adjunto con el mismo número de póliza, por trimestre de pago.
+  const mapaAseg = useMemo(() => aseguradosPorPoliza(polizas ?? [], "gmm"), [polizas]);
+  const asegGmm = useMemo(() => (gmmReporte ? aseguradosPorTrimestre(listaGmm, mapaAseg) : null), [gmmReporte, listaGmm, mapaAseg]);
 
   if (error instanceof ErrorCRM && error.migracion) {
     return <AvisoMigracion onListo={() => window.location.reload()} archivo={error.archivo} que="tu pestaña de Pólizas" />;
@@ -137,7 +165,7 @@ export function BonoBIC() {
             type="button"
             onClick={async () => {
               try {
-                await navigator.clipboard.writeText(textoBono(avances, anio, beta, corteGmm));
+                await navigator.clipboard.writeText(textoBono(avances, anio, beta, corteGmm, asegGmm));
                 setCopiado(true);
                 setTimeout(() => setCopiado(false), 2500);
               } catch {
@@ -188,6 +216,15 @@ export function BonoBIC() {
               <p className="mt-3 text-sm text-ink-soft">
                 Llevas <strong className="text-ink">{dinero(a.prima)}</strong> de <strong className="text-ink">{dinero(a.requisito)}</strong>
                 {r === "vida" ? ` · ${a.negocios} de ${b.negociosNuevos} negocios nuevos` : ""}
+                {r === "gmm" && asegGmm && asegGmm[a.trimestre - 1].conPdf > 0 ? (
+                  <>
+                    {" · "}
+                    <strong className="text-ink">{asegGmm[a.trimestre - 1].asegurados}</strong> asegurados nuevos
+                    {asegGmm[a.trimestre - 1].conPdf < asegGmm[a.trimestre - 1].polizas
+                      ? ` (faltan ${asegGmm[a.trimestre - 1].polizas - asegGmm[a.trimestre - 1].conPdf} PDF)`
+                      : ""}
+                  </>
+                ) : null}
               </p>
               <p className="mt-1 text-xs text-ink-mute">
                 {r === "gmm" && corteGmm ? `Reporte de prima pagada de AXA al ${fechaCorta(corteGmm)}` : "Pólizas nuevas que adjuntaste (PDF)"}
@@ -221,6 +258,7 @@ export function BonoBIC() {
                     <th className="py-2 text-right font-semibold">Prima neta nueva</th>
                     <th className="py-2 text-right font-semibold">Pide la banda</th>
                     {r === "vida" && <th className="py-2 text-right font-semibold">Negocios nuevos</th>}
+                    {r === "gmm" && asegGmm && <th className="py-2 text-right font-semibold">Asegurados nuevos</th>}
                     <th className="py-2 text-right font-semibold">Te falta</th>
                   </tr>
                 </thead>
@@ -235,6 +273,16 @@ export function BonoBIC() {
                       {r === "vida" && (
                         <td className="py-2 text-right text-ink-soft">
                           {a.negocios}/{b.negociosNuevos}
+                        </td>
+                      )}
+                      {r === "gmm" && asegGmm && (
+                        <td className="py-2 text-right text-ink">
+                          {asegGmm[a.trimestre - 1].conPdf ? asegGmm[a.trimestre - 1].asegurados : "—"}
+                          {asegGmm[a.trimestre - 1].conPdf < asegGmm[a.trimestre - 1].polizas && (
+                            <span className="block text-[11px] text-ink-mute">
+                              {asegGmm[a.trimestre - 1].polizas - asegGmm[a.trimestre - 1].conPdf} sin PDF
+                            </span>
+                          )}
                         </td>
                       )}
                       <td className="py-2 text-right text-base font-bold" style={{ color: a.cumple ? "var(--green)" : "var(--amber)" }}>
@@ -265,6 +313,7 @@ export function BonoBIC() {
                         <th className="py-1.5 font-semibold">Inicio de vigencia</th>
                         <th className="py-1.5 font-semibold">Pago aplicado</th>
                         <th className="py-1.5 text-right font-semibold">Trimestre</th>
+                        <th className="py-1.5 text-right font-semibold">Asegurados</th>
                         <th className="py-1.5 text-right font-semibold">Prima neta</th>
                       </tr>
                     </thead>
@@ -278,6 +327,12 @@ export function BonoBIC() {
                           <td className="py-1.5 text-ink-soft">{p.vigor ? fechaCorta(p.vigor) : "—"}</td>
                           <td className="py-1.5 text-ink-soft">{fechaCorta(p.dia)}</td>
                           <td className="py-1.5 text-right text-ink-soft">T{p.trimestre}</td>
+                          <td className="py-1.5 text-right text-ink-soft">
+                            {(() => {
+                              const n = buscarAsegurados(mapaAseg, p.poliza);
+                              return n === null ? <span className="text-ink-mute">sin PDF</span> : n;
+                            })()}
+                          </td>
                           <td className={`py-1.5 text-right text-ink ${p.reexpedida ? "line-through" : ""}`}>{dinero(p.prima)}</td>
                         </tr>
                       ))}

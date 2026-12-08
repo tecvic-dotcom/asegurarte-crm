@@ -153,3 +153,54 @@ export function polizasReporte(
 export function trimestreEnCurso(avance: AvanceTrimestre[]): AvanceTrimestre {
   return avance.find((a) => a.estado === "en_curso") ?? avance.find((a) => a.estado === "futuro") ?? avance[avance.length - 1];
 }
+
+/** Número de póliza comparable: sin espacios, guiones ni minúsculas. */
+export function normalizarPoliza(n: string): string {
+  return n.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
+/** Asegurados nuevos de cada póliza NUEVA adjunta (PDF) del ramo, por número de póliza normalizado. */
+export function aseguradosPorPoliza(polizas: PolizaAdjunta[], ramo: RamoBono): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const p of polizas) {
+    if (p.ramo !== ramo || p.tipo !== "nueva") continue;
+    const k = normalizarPoliza(p.numero ?? "");
+    if (k) m.set(k, p.asegurados_nuevos || p.asegurados_total || 0);
+  }
+  return m;
+}
+
+/** Asegurados del PDF de esa póliza (null si no adjuntaste su PDF). Acepta que el PDF traiga el número con prefijo. */
+export function buscarAsegurados(mapa: Map<string, number>, poliza: string): number | null {
+  const k = normalizarPoliza(poliza);
+  if (mapa.has(k)) return mapa.get(k) ?? null;
+  for (const [clave, n] of mapa) if (k.length >= 6 && clave.endsWith(k)) return n;
+  return null;
+}
+
+export interface AseguradosTrimestre {
+  /** Asegurados nuevos de las pólizas del trimestre que tienen PDF. */
+  asegurados: number;
+  /** Pólizas del trimestre con PDF adjunto. */
+  conPdf: number;
+  /** Pólizas nuevas del trimestre (sin reexpedidas). */
+  polizas: number;
+}
+
+/** Asegurados nuevos por trimestre de PAGO: cada póliza una vez, en el trimestre de su primer pago del año. */
+export function aseguradosPorTrimestre(lista: ReturnType<typeof polizasReporte>, mapa: Map<string, number>): AseguradosTrimestre[] {
+  const r = [1, 2, 3, 4].map(() => ({ asegurados: 0, conPdf: 0, polizas: 0 }));
+  const vistas = new Set<string>();
+  for (const p of lista) {
+    if (p.reexpedida || vistas.has(p.poliza)) continue;
+    vistas.add(p.poliza);
+    const t = r[p.trimestre - 1];
+    t.polizas++;
+    const n = buscarAsegurados(mapa, p.poliza);
+    if (n !== null) {
+      t.conPdf++;
+      t.asegurados += n;
+    }
+  }
+  return r;
+}
