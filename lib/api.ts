@@ -36,6 +36,7 @@ import type {
   ResumenCobranza,
   ProduccionMes,
   ReporteClara,
+  PagoNuevoAxa,
   PolizaAdjunta,
   DatosAdjunta,
   LecturaPoliza,
@@ -633,6 +634,12 @@ export async function crmQuitarVideoPromo(id: string): Promise<PromoTarjeta> {
 export async function crmAdjuntas(): Promise<{ polizas: PolizaAdjunta[]; cloud: boolean }> {
   const res = await fetch("/api/crm/polizas-adjuntas", { cache: "no-store" });
   return (await jsonOErrorCRM(res)) as { polizas: PolizaAdjunta[]; cloud: boolean };
+}
+
+/** Pagos de pólizas nuevas del reporte de AXA (Bono AXA). `falta` = migración pendiente. */
+export async function crmBonoAxa(): Promise<{ filas: PagoNuevoAxa[]; falta: string | null; cloud: boolean }> {
+  const res = await fetch("/api/crm/bono-axa", { cache: "no-store" });
+  return (await jsonOErrorCRM(res)) as { filas: PagoNuevoAxa[]; falta: string | null; cloud: boolean };
 }
 
 /** Manda UN archivo a la IA para que lo lea (no guarda nada). */

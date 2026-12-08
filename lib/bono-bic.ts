@@ -3,11 +3,12 @@
  * Fuente: "Oferta de Valor 2026" de AXA (BIC-2026.pdf): Bono de Vida Individual Primer Año
  * (págs. 7-9) y Bono de Salud Individual Primer Año (pág. 18). Los bonos se evalúan cada trimestre.
  *
- * Aquí se cuenta la prima neta de las pólizas NUEVAS que adjuntas en la pestaña Pólizas, por inicio
- * de vigencia. El bono real de AXA usa la prima neta PAGADA y aplicada en el trimestre: úsalo como
- * meta de venta, no como cálculo del pago.
+ * Gastos médicos: si hay reporte de prima pagada de AXA cargado, cuenta los pagos de pólizas que
+ * terminan en 00 (nuevas) por fecha de pago aplicado, como lo mide AXA. Si no, y en Vida, cuenta la
+ * prima neta de las pólizas NUEVAS adjuntas en la pestaña Pólizas, por inicio de vigencia (meta de
+ * venta, no cálculo del pago).
  */
-import type { PolizaAdjunta } from "./types";
+import type { PagoNuevoAxa, PolizaAdjunta } from "./types";
 
 export type RamoBono = "gmm" | "vida";
 
@@ -76,16 +77,22 @@ export interface AvanceTrimestre {
 
 const MESES_TRIM = ["ene–mar", "abr–jun", "jul–sep", "oct–dic"];
 
-export function avanceBono(polizas: PolizaAdjunta[], ramo: RamoBono, anio: number, hoy: string, beta: boolean): AvanceTrimestre[] {
+/** Lo que cuenta para el bono: una fecha (inicio de vigencia o pago aplicado) y su prima neta. */
+interface Movimiento {
+  fecha: string;
+  prima: number;
+}
+
+function avanceDe(movs: Movimiento[], ramo: RamoBono, anio: number, hoy: string, beta: boolean): AvanceTrimestre[] {
   const banda = BANDA_INICIAL[ramo];
   const requisito = beta ? banda.primaBeta : banda.primaNoBeta;
   return ([1, 2, 3, 4] as const).map((t) => {
     const mesIni = (t - 1) * 3 + 1;
     const desde = `${anio}-${String(mesIni).padStart(2, "0")}-01`;
     const hasta = `${anio}-${String(mesIni + 2).padStart(2, "0")}-31`;
-    const delTrim = polizas.filter((p) => p.ramo === ramo && p.tipo === "nueva" && p.moneda === "MN" && p.inicio >= desde && p.inicio <= hasta);
-    const prima = Math.round(delTrim.reduce((s, p) => s + p.prima_neta, 0));
-    const negocios = banda.negociosNuevos ? delTrim.filter((p) => p.prima_neta >= banda.primaPorNegocio).length : 0;
+    const delTrim = movs.filter((m) => m.fecha >= desde && m.fecha <= hasta);
+    const prima = Math.round(delTrim.reduce((s, m) => s + m.prima, 0));
+    const negocios = banda.negociosNuevos ? delTrim.filter((m) => m.prima >= banda.primaPorNegocio).length : 0;
     const negociosFaltan = Math.max(0, banda.negociosNuevos - negocios);
     const falta = Math.max(0, requisito - prima);
     return {
@@ -101,6 +108,41 @@ export function avanceBono(polizas: PolizaAdjunta[], ramo: RamoBono, anio: numbe
       cumple: falta === 0 && negociosFaltan === 0,
     };
   });
+}
+
+/** Con las pólizas NUEVAS adjuntas (PDF), por inicio de vigencia. */
+export function avanceBono(polizas: PolizaAdjunta[], ramo: RamoBono, anio: number, hoy: string, beta: boolean): AvanceTrimestre[] {
+  const movs = polizas
+    .filter((p) => p.ramo === ramo && p.tipo === "nueva" && p.moneda === "MN")
+    .map((p) => ({ fecha: p.inicio, prima: p.prima_neta }));
+  return avanceDe(movs, ramo, anio, hoy, beta);
+}
+
+/**
+ * Con el reporte de prima pagada de AXA (pólizas que terminan en 00), por fecha en que se aplicó
+ * el pago: es como AXA mide el bono. Las notas de crédito ya vienen restando.
+ */
+export function avanceBonoReporte(pagos: PagoNuevoAxa[], ramo: RamoBono, anio: number, hoy: string, beta: boolean): AvanceTrimestre[] {
+  const movs = pagos.filter((p) => p.ramo === ramo && p.moneda === "MN").map((p) => ({ fecha: p.dia, prima: p.prima }));
+  return avanceDe(movs, ramo, anio, hoy, beta);
+}
+
+/** Prima pagada de pólizas nuevas por mes (12 valores) según el reporte de AXA. */
+export function mensualReporte(pagos: PagoNuevoAxa[], ramo: RamoBono, anio: number): number[] {
+  const meses = Array<number>(12).fill(0);
+  for (const p of pagos) {
+    if (p.ramo !== ramo || p.moneda !== "MN" || !p.dia.startsWith(`${anio}-`)) continue;
+    meses[Number(p.dia.slice(5, 7)) - 1] += p.prima;
+  }
+  return meses.map((v) => Math.round(v));
+}
+
+/** Pólizas del reporte que cuentan en el año (agrupa pagos de la misma póliza), para revisarlas. */
+export function polizasReporte(pagos: PagoNuevoAxa[], ramo: RamoBono, anio: number): { poliza: string; dia: string; vigor: string | null; prima: number; trimestre: number }[] {
+  return pagos
+    .filter((p) => p.ramo === ramo && p.moneda === "MN" && p.dia.startsWith(`${anio}-`))
+    .map((p) => ({ poliza: p.poliza, dia: p.dia, vigor: p.vigor, prima: Math.round(p.prima), trimestre: Math.ceil(Number(p.dia.slice(5, 7)) / 3) }))
+    .sort((a, b) => a.dia.localeCompare(b.dia));
 }
 
 /** El trimestre que va en curso (o el último del año si el año ya pasó). */

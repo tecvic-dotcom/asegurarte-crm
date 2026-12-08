@@ -469,6 +469,19 @@ export type EstadoCobro = "vencida" | "promesa_vencida" | "promesa" | "por_vence
 // ----------------------------------------------------------------------------
 
 /** Totales de UN mes y UN ramo (sin clientes). */
+/** Un pago de póliza NUEVA (primer año) del reporte de prima pagada de AXA (tabla primas_nuevas_axa). */
+export interface PagoNuevoAxa {
+  ramo: "gmm" | "vida";
+  poliza: string;
+  /** AAAA-MM-DD: fecha en que AXA aplicó el pago. */
+  dia: string;
+  moneda: "MN" | "DLS";
+  vigor: string | null;
+  pagos: number;
+  prima: number;
+  comision: number;
+}
+
 export interface ProduccionMes {
   /** AAAA-MM (mes en que se aplicó el pago) */
   mes: string;
