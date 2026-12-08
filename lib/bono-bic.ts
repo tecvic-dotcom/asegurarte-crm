@@ -120,10 +120,10 @@ export function avanceBono(polizas: PolizaAdjunta[], ramo: RamoBono, anio: numbe
 
 /**
  * Con el reporte de prima pagada de AXA (pólizas que terminan en 00), por fecha en que se aplicó
- * el pago: es como AXA mide el bono. Las notas de crédito ya vienen restando.
+ * el pago: es como AXA mide el bono. Las notas de crédito ya vienen restando. Las reexpedidas no cuentan.
  */
 export function avanceBonoReporte(pagos: PagoNuevoAxa[], ramo: RamoBono, anio: number, hoy: string, beta: boolean): AvanceTrimestre[] {
-  const movs = pagos.filter((p) => p.ramo === ramo && p.moneda === "MN").map((p) => ({ fecha: p.dia, prima: p.prima }));
+  const movs = pagos.filter((p) => p.ramo === ramo && p.moneda === "MN" && !p.reexpedida).map((p) => ({ fecha: p.dia, prima: p.prima }));
   return avanceDe(movs, ramo, anio, hoy, beta);
 }
 
@@ -131,17 +131,21 @@ export function avanceBonoReporte(pagos: PagoNuevoAxa[], ramo: RamoBono, anio: n
 export function mensualReporte(pagos: PagoNuevoAxa[], ramo: RamoBono, anio: number): number[] {
   const meses = Array<number>(12).fill(0);
   for (const p of pagos) {
-    if (p.ramo !== ramo || p.moneda !== "MN" || !p.dia.startsWith(`${anio}-`)) continue;
+    if (p.ramo !== ramo || p.moneda !== "MN" || p.reexpedida || !p.dia.startsWith(`${anio}-`)) continue;
     meses[Number(p.dia.slice(5, 7)) - 1] += p.prima;
   }
   return meses.map((v) => Math.round(v));
 }
 
-/** Pólizas del reporte que cuentan en el año (agrupa pagos de la misma póliza), para revisarlas. */
-export function polizasReporte(pagos: PagoNuevoAxa[], ramo: RamoBono, anio: number): { poliza: string; dia: string; vigor: string | null; prima: number; trimestre: number }[] {
+/** Pólizas 00 del reporte en el año (las reexpedidas van marcadas y no suman), para revisarlas. */
+export function polizasReporte(
+  pagos: PagoNuevoAxa[],
+  ramo: RamoBono,
+  anio: number,
+): { poliza: string; dia: string; vigor: string | null; prima: number; trimestre: number; reexpedida: boolean }[] {
   return pagos
     .filter((p) => p.ramo === ramo && p.moneda === "MN" && p.dia.startsWith(`${anio}-`))
-    .map((p) => ({ poliza: p.poliza, dia: p.dia, vigor: p.vigor, prima: Math.round(p.prima), trimestre: Math.ceil(Number(p.dia.slice(5, 7)) / 3) }))
+    .map((p) => ({ poliza: p.poliza, dia: p.dia, vigor: p.vigor, prima: Math.round(p.prima), trimestre: Math.ceil(Number(p.dia.slice(5, 7)) / 3), reexpedida: p.reexpedida }))
     .sort((a, b) => a.dia.localeCompare(b.dia));
 }
 

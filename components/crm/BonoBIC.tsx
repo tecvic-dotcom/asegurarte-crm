@@ -248,7 +248,13 @@ export function BonoBIC() {
             </div>
             {r === "gmm" && listaGmm.length > 0 && (
               <details className="mt-3 text-sm">
-                <summary className="cursor-pointer text-xs font-semibold text-ink-soft">Ver las {listaGmm.length} pólizas nuevas que cuentan en {anio}</summary>
+                <summary className="cursor-pointer text-xs font-semibold text-ink-soft">
+                  Ver las {listaGmm.filter((p) => !p.reexpedida).length} pólizas nuevas que cuentan en {anio}
+                  {(() => {
+                    const n = listaGmm.filter((p) => p.reexpedida).length;
+                    return n ? ` (y ${n} reexpedida${n === 1 ? "" : "s"} que no cuenta${n === 1 ? "" : "n"})` : "";
+                  })()}
+                </summary>
                 <div className="no-scrollbar mt-2 overflow-x-auto">
                   <table className="w-full min-w-[480px] text-xs">
                     <thead>
@@ -262,12 +268,15 @@ export function BonoBIC() {
                     </thead>
                     <tbody className="tabular-nums">
                       {listaGmm.map((p) => (
-                        <tr key={`${p.poliza}-${p.dia}`} className="border-b border-line/40">
-                          <td className="py-1.5 font-mono text-ink">{p.poliza}</td>
+                        <tr key={`${p.poliza}-${p.dia}`} className={`border-b border-line/40 ${p.reexpedida ? "opacity-60" : ""}`}>
+                          <td className="py-1.5 font-mono text-ink">
+                            <span className={p.reexpedida ? "line-through" : ""}>{p.poliza}</span>
+                            {p.reexpedida && <span className="ml-2 font-sans text-[11px] text-ink-mute">Reexpedida · no cuenta</span>}
+                          </td>
                           <td className="py-1.5 text-ink-soft">{p.vigor ? fechaCorta(p.vigor) : "—"}</td>
                           <td className="py-1.5 text-ink-soft">{fechaCorta(p.dia)}</td>
                           <td className="py-1.5 text-right text-ink-soft">T{p.trimestre}</td>
-                          <td className="py-1.5 text-right text-ink">{dinero(p.prima)}</td>
+                          <td className={`py-1.5 text-right text-ink ${p.reexpedida ? "line-through" : ""}`}>{dinero(p.prima)}</td>
                         </tr>
                       ))}
                     </tbody>

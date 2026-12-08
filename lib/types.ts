@@ -480,6 +480,8 @@ export interface PagoNuevoAxa {
   pagos: number;
   prima: number;
   comision: number;
+  /** Termina en 00 pero es reexpedición (Roberto la indica): no cuenta como nueva para el bono. */
+  reexpedida: boolean;
 }
 
 export interface ProduccionMes {

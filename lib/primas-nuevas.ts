@@ -25,6 +25,7 @@ function normalizar(f: Record<string, unknown>): PagoNuevoAxa | null {
     pagos: Number(f.pagos) || 0,
     prima: Number(f.prima) || 0,
     comision: Number(f.comision) || 0,
+    reexpedida: f.reexpedida === true,
   };
 }
 
@@ -37,7 +38,8 @@ function demo(): PagoNuevoAxa[] {
   primas.forEach((prima, i) => {
     const dia = `${anio}-${String(i + 1).padStart(2, "0")}-${String(8 + ((i * 5) % 18)).padStart(2, "0")}`;
     if (dia > hoy) return;
-    filas.push({ ramo: "gmm", poliza: `DEMO${String(i + 1).padStart(2, "0")}00`, dia, moneda: "MN", vigor: dia, pagos: 1, prima, comision: Math.round(prima * 0.25) });
+    // La de octubre hace de reexpedida, para ver cómo se muestra.
+    filas.push({ ramo: "gmm", poliza: `DEMO${String(i + 1).padStart(2, "0")}00`, dia, moneda: "MN", vigor: dia, pagos: 1, prima, comision: Math.round(prima * 0.25), reexpedida: i === 9 });
   });
   return filas;
 }
