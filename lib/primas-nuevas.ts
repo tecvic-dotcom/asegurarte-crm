@@ -46,6 +46,8 @@ function demo(): PagoNuevoAxa[] {
 
 export interface PrimasNuevas {
   filas: PagoNuevoAxa[];
+  /** Hasta qué día llega el reporte de AXA en gastos médicos (último pago de cualquier póliza GMM, nueva o renovación). */
+  corte: string | null;
   /** Archivo de supabase/migrations que falta correr (si aplica). */
   falta: string | null;
 }
@@ -54,10 +56,24 @@ export async function listarPrimasNuevas(): Promise<PrimasNuevas> {
   if (cloudReady && adminDb) {
     const { data, error } = await adminDb.from("primas_nuevas_axa").select("*").order("dia").limit(20000);
     if (error) {
-      if (faltaMigracion(error)) return { filas: [], falta: "0030_primas_nuevas_axa.sql" };
+      if (faltaMigracion(error)) return { filas: [], corte: null, falta: "0030_primas_nuevas_axa.sql" };
       throw new Error(error.message);
     }
-    return { filas: (data ?? []).map((f) => normalizar(f as Record<string, unknown>)).filter((f): f is PagoNuevoAxa => f !== null), falta: null };
+    // El corte sale de Crecimiento (mismo reporte): ahí están también las renovaciones.
+    const c = await adminDb
+      .from("produccion_mensual")
+      .select("ultimo_dia")
+      .eq("aseguradora", "AXA")
+      .eq("ramo", "gmm")
+      .not("ultimo_dia", "is", null)
+      .order("ultimo_dia", { ascending: false })
+      .limit(1);
+    const corte = String(c.data?.[0]?.ultimo_dia ?? "").slice(0, 10);
+    return {
+      filas: (data ?? []).map((f) => normalizar(f as Record<string, unknown>)).filter((f): f is PagoNuevoAxa => f !== null),
+      corte: esFechaValida(corte) ? corte : null,
+      falta: null,
+    };
   }
-  return { filas: demo(), falta: null };
+  return { filas: demo(), corte: hoyLocal(), falta: null };
 }

@@ -637,9 +637,9 @@ export async function crmAdjuntas(): Promise<{ polizas: PolizaAdjunta[]; cloud: 
 }
 
 /** Pagos de pólizas nuevas del reporte de AXA (Bono AXA). `falta` = migración pendiente. */
-export async function crmBonoAxa(): Promise<{ filas: PagoNuevoAxa[]; falta: string | null; cloud: boolean }> {
+export async function crmBonoAxa(): Promise<{ filas: PagoNuevoAxa[]; corte: string | null; falta: string | null; cloud: boolean }> {
   const res = await fetch("/api/crm/bono-axa", { cache: "no-store" });
-  return (await jsonOErrorCRM(res)) as { filas: PagoNuevoAxa[]; falta: string | null; cloud: boolean };
+  return (await jsonOErrorCRM(res)) as { filas: PagoNuevoAxa[]; corte: string | null; falta: string | null; cloud: boolean };
 }
 
 /** Manda UN archivo a la IA para que lo lea (no guarda nada). */

@@ -53,7 +53,7 @@ function textoBono(avances: Record<RamoBono, AvanceTrimestre[]>, anio: number, b
  */
 export function BonoBIC() {
   const [polizas, setPolizas] = useState<PolizaAdjunta[] | null>(null);
-  const [reporte, setReporte] = useState<{ filas: PagoNuevoAxa[]; falta: string | null }>({ filas: [], falta: null });
+  const [reporte, setReporte] = useState<{ filas: PagoNuevoAxa[]; corte: string | null; falta: string | null }>({ filas: [], corte: null, falta: null });
   const [error, setError] = useState<Error | null>(null);
   const [beta, setBeta] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -63,7 +63,7 @@ export function BonoBIC() {
   useEffect(() => {
     // El reporte de AXA es opcional: si falla, la pestaña sigue con las pólizas adjuntas.
     crmBonoAxa().then(
-      (d) => setReporte({ filas: d.filas, falta: d.falta }),
+      (d) => setReporte({ filas: d.filas, corte: d.corte, falta: d.falta }),
       () => undefined,
     );
     crmAdjuntas().then(
@@ -86,7 +86,9 @@ export function BonoBIC() {
 
   // Gastos médicos sale del reporte de AXA en cuanto hay pagos cargados; Vida, de las pólizas adjuntas.
   const gmmReporte = reporte.filas.some((p) => p.ramo === "gmm");
-  const corteGmm = gmmReporte ? reporte.filas.filter((p) => p.ramo === "gmm").reduce((m, p) => (p.dia > m ? p.dia : m), "") : null;
+  // Último pago de póliza nueva y hasta dónde llega el reporte (puede haber renovaciones pagadas después).
+  const ultimaNueva = gmmReporte ? reporte.filas.filter((p) => p.ramo === "gmm" && !p.reexpedida).reduce((m, p) => (p.dia > m ? p.dia : m), "") : "";
+  const corteGmm = gmmReporte ? (reporte.corte && reporte.corte > ultimaNueva ? reporte.corte : ultimaNueva) || null : null;
   const avances = useMemo(
     () => ({
       gmm: gmmReporte ? avanceBonoReporte(reporte.filas, "gmm", anio, hoy, beta) : avanceBono(polizas ?? [], "gmm", anio, hoy, beta),
@@ -207,7 +209,7 @@ export function BonoBIC() {
             </p>
             <p className="text-xs text-ink-mute">
               {r === "gmm" && corteGmm
-                ? `Fuente: reporte de prima pagada de AXA (pólizas que terminan en 00), por fecha de pago aplicado · último pago ${fechaCorta(corteGmm)}.`
+                ? `Fuente: reporte de prima pagada de AXA al ${fechaCorta(corteGmm)} (pólizas que terminan en 00), por fecha de pago aplicado${ultimaNueva ? ` · última póliza nueva pagada el ${fechaCorta(ultimaNueva)}` : ""}.`
                 : "Fuente: pólizas nuevas que adjuntaste en la pestaña Pólizas, por inicio de vigencia."}
               {r === "gmm" && !corteGmm && reporte.falta ? ` Para tomarlo del reporte de AXA falta correr ${reporte.falta} en Supabase.` : ""}
             </p>
