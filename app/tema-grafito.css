@@ -1,0 +1,95 @@
+/* Paleta Grafito (2026-12-09, la misma de /roberto): fondo grafito #121519, texto y acentos en plata,
+   Verde Lima #C6F135 solo en lo que vende (botón principal y frase destacada), con texto oscuro encima.
+   Se activa cuando la página trae .tema-grafito: la portada «/» (app/(captura)/page.tsx) y /libro con sus páginas legales
+   (app/libro/layout.tsx). El CRM y el resto del sitio no cambian. Reemplaza a tema-brasa.css (Zafiro/Perla/Brasa). */
+html:has(.tema-grafito) {
+  --bg: #121519;
+  --bg-2: #181B20;
+  --bg-3: #1E2126;
+  --ink: #EDEEF0;
+  --ink-soft: #B9BCC3;
+  --ink-mute: #868A93;
+  --brand: #C4C7CE;
+  --brand-2: #E4E6EA;
+  --violet: #A9ADB5;
+  --sky: #D9DBE0;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --glass: rgba(255, 255, 255, 0.04);
+  --glass-2: rgba(255, 255, 255, 0.08);
+  --lima: #C6F135;
+  color-scheme: dark;
+}
+html:has(.tema-grafito) .bg-ambient {
+  background:
+    radial-gradient(900px 620px at 8% -10%, rgba(255, 255, 255, 0.07), transparent 60%),
+    radial-gradient(760px 600px at 92% 4%, rgba(190, 196, 210, 0.06), transparent 62%),
+    radial-gradient(1000px 820px at 50% 122%, rgba(255, 255, 255, 0.04), transparent 60%),
+    var(--bg);
+}
+html:has(.tema-grafito) .bg-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+html:has(.tema-grafito) .glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+}
+html:has(.tema-grafito) .glass-strong {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+}
+/* El toque de color: botón principal en verde lima con texto oscuro (el blanco no se lee) */
+html:has(.tema-grafito) .btn-primary {
+  color: #0E1104;
+  background: linear-gradient(180deg, #D4F75C, #C6F135);
+  box-shadow: 0 14px 34px -14px rgba(198, 241, 53, 0.55);
+}
+/* Frase destacada: blanco → lima */
+html:has(.tema-grafito) .text-gradient-brand {
+  background-image: linear-gradient(100deg, #FFFFFF, #E6FF9A 40%, #C6F135 80%);
+}
+/* Títulos en plata con brillo metálico */
+html:has(.tema-grafito) h2.font-display,
+html:has(.tema-grafito) .holo-text {
+  background-image: linear-gradient(180deg, #FFFFFF 10%, #C3C6CD 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+html:has(.tema-grafito) .holo-text { animation: none; }
+/* Donde antes había fondo de marca con letra blanca, ahora es plata: la letra pasa a grafito */
+html:has(.tema-grafito) .from-brand-2.text-white,
+html:has(.tema-grafito) .bg-brand.text-white,
+html:has(.tema-grafito) .bg-brand-2.text-white {
+  color: #0C0D0F;
+}
+html:has(.tema-grafito) .from-brand-2.text-white { box-shadow: 0 18px 40px -14px rgba(255, 255, 255, 0.22); }
+html:has(.tema-grafito) .bg-brand.text-white { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.16); }
+html:has(.tema-grafito) details[open] > summary .mas::before,
+html:has(.tema-grafito) details[open] > summary .mas::after { background: #0C0D0F; }
+/* Halos azules detrás del libro → luz plateada */
+html:has(.tema-grafito) [class*="rgba(70,105,210"] {
+  background-image: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.12), transparent 70%);
+}
+html:has(.tema-grafito) [class*="hover:bg-[#26396F]"]:hover { background-color: #2A2D33; }
+html:has(.tema-grafito) .field-input { background: rgba(10, 12, 15, 0.6); }
+html:has(.tema-grafito) .field-input:focus { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.14); }
+/* Vidrio luminoso (testimonios) y sombra de las tarjetas 3D sin el tinte azul */
+html:has(.tema-grafito) .glass-highlight {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+}
+@media (hover: hover) {
+  html:has(.tema-grafito) .card-3d:hover { box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.7); }
+}
+/* Botón que late (llamados a la acción): latido en verde lima */
+@keyframes pulse-glow-lima {
+  0%, 100% { box-shadow: 0 14px 34px -14px rgba(198, 241, 53, 0.55), 0 0 0 0 rgba(198, 241, 53, 0.45); }
+  50% { box-shadow: 0 14px 34px -14px rgba(198, 241, 53, 0.55), 0 0 0 10px rgba(198, 241, 53, 0); }
+}
+html:has(.tema-grafito) .anim-pulse-glow { animation-name: pulse-glow-lima; }
+/* Tarjetas «Qué ganas con tu asesoría»: borde plateado fino */
+html:has(.tema-grafito) .il-card { border-color: rgba(255, 255, 255, 0.12); }
+html:has(.tema-grafito) .il-card:hover,
+html:has(.tema-grafito) .il-card:focus-within { border-color: rgba(255, 255, 255, 0.38); box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6); }

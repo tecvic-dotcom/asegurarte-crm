@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getAjustes } from "@/lib/db";
 import { CONTENIDO } from "@/lib/landing-content";
 import { Landing } from "@/components/captura/Landing";
+import "../tema-grafito.css";
 
 /** Metadata dinámica con el nombre de tu negocio (de los ajustes). */
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,7 +44,10 @@ export default async function Page() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <Landing negocio={negocio} popupActivo={popupActivo} heroTitulo={heroTitulo} heroCta={heroCta} />
+      {/* Paleta Grafito (2026-12-09), la misma de /roberto y /libro: ver app/tema-grafito.css */}
+      <div className="tema-grafito">
+        <Landing negocio={negocio} popupActivo={popupActivo} heroTitulo={heroTitulo} heroCta={heroCta} />
+      </div>
     </>
   );
 }

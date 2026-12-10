@@ -1,6 +1,6 @@
-import "./tema-brasa.css";
+import "../tema-grafito.css";
 
-/** Envuelve /libro y sus páginas legales para encender la paleta Zafiro/Perla/Brasa (ver tema-brasa.css). */
+/** Envuelve /libro y sus páginas legales para encender la paleta Grafito (ver app/tema-grafito.css). */
 export default function LibroLayout({ children }: { children: React.ReactNode }) {
-  return <div className="tema-brasa">{children}</div>;
+  return <div className="tema-grafito">{children}</div>;
 }

@@ -10,7 +10,7 @@
   const MARGEN = 36;
   const COL = {
     ink: [11, 16, 48], mute: [91, 99, 134], linea: [223, 227, 245], suave: [244, 246, 255], pista: [232, 235, 250],
-    royal: [42, 34, 245], royal2: [91, 123, 255], navy: [6, 7, 15], blanco: [255, 255, 255],
+    royal: [36, 40, 46], royal2: [168, 206, 28], navy: [18, 21, 25], blanco: [255, 255, 255],
     verde: [18, 165, 116], ama: [242, 165, 22], rojo: [229, 72, 77],
   };
   const COLOR_SEMAFORO = { verde: COL.verde, amarillo: COL.ama, rojo: COL.rojo };
