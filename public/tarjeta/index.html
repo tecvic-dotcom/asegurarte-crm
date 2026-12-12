@@ -442,6 +442,7 @@ h2{font:800 clamp(27px,7.4vw,34px)/1.12 var(--display);letter-spacing:-.01em;mar
 .tiles .chip[aria-pressed="true"] .cz{animation:t-ping 1s ease-out infinite}
 .rp-head .ico .ti{width:28px;height:28px;stroke-width:4}
 .rp-head .ico .ti .rueda{fill:var(--brand)}
+.rp-head .ico .ti3d{width:40px;height:40px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}   /* el ícono 3D copiado del ramo elegido (antes salía de 76 px) */
 @media (min-width:1240px){ .tiles .chip{min-height:122px;padding:16px 2px 12px;font-size:14px;letter-spacing:-.01em} .ti{width:42px;height:42px} }
 @media (prefers-reduced-motion:no-preference){
   .chips.tiles.rv:not(.in) .chip{opacity:0}
@@ -1036,28 +1037,42 @@ h2,.sub-t{background:linear-gradient(180deg,#FFFFFF 10%,#C3C6CD 95%);-webkit-bac
   border-left-color:transparent;border-bottom-color:transparent;transform:rotate(12deg);pointer-events:none}
 .portrait::after{content:"✦";position:absolute;z-index:2;right:13%;top:38%;font-size:18px;line-height:1;color:rgba(255,255,255,.75);pointer-events:none}
 
-/* Holograma de la portada (2026-12-11): la foto queda igual; ~1.4 s después surge un núcleo de luz «Tu escudo» a la altura del pecho,
-   se dibujan los anillos y los 6 íconos de cromo de los ramos salen del centro y quedan orbitando despacio. Una sola vez; no se repite.
-   Medidas en variables: --hx/--hy centro, --hw ancho de la órbita, --hr alto/ancho (más chico = órbita más acostada), --hi tamaño del ícono, --hn núcleo. */
-.holo{--hx:50%;--hy:61%;--hw:82%;--hr:.27;--hi:42px;--hn:70px;position:absolute;z-index:1;left:var(--hx);top:var(--hy);width:var(--hw);aspect-ratio:1 / var(--hr);
-  transform:translate(-50%,-50%);pointer-events:none;visibility:hidden}
-.holo.on{visibility:visible}
+/* Holograma de «¿Qué necesitas proteger?» (2026-12-11; reemplaza a los 6 mosaicos): núcleo «Tu escudo», anillos y los 6 ramos girando.
+   Los ramos SON los botones .chip de #chips (cotizacion-form.js abre el panel igual que con los mosaicos). Giran despacio y se frenan
+   con el mouse encima, al tocar o con un ramo elegido. Medidas: --hi disco del ícono, --hn núcleo, --bw ancho de cada botón (con su nombre). */
+.holo-esc{--hi:54px;--hn:82px;--bw:92px;position:relative;width:100%;max-width:820px;height:300px;margin:22px auto 0}
+.holo-orb{position:absolute;left:var(--cx,50%);top:var(--cy,50%);width:calc(var(--rx,120px) * 2);height:calc(var(--ry,80px) * 2);transform:translate(-50%,-50%);pointer-events:none}
 .holo-luz{position:absolute;left:50%;top:50%;width:calc(var(--hn) * 3.2);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;
-  background:radial-gradient(closest-side,rgba(130,160,255,.55),rgba(90,120,255,.18) 55%,transparent)}
-.holo-anillo{--p:0%;position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(225,232,255,.55);
+  background:radial-gradient(closest-side,rgba(130,160,255,.5),rgba(90,120,255,.16) 55%,transparent)}
+.holo-anillo{--p:0%;position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(225,232,255,.5);
   -webkit-mask:conic-gradient(from 90deg,#000 var(--p),transparent 0);mask:conic-gradient(from 90deg,#000 var(--p),transparent 0)}
-.holo-anillo.b{inset:9%;border:1px solid rgba(225,232,255,.16)}
-.holo-nucleo{position:absolute;z-index:3;left:50%;top:50%;width:var(--hn);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+.holo-anillo.b{inset:12%;border:1px solid rgba(225,232,255,.14)}
+.holo-nucleo{position:absolute;left:50%;top:50%;width:var(--hn);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
   transform:translate(-50%,-50%) scale(.3);opacity:0;
   background:radial-gradient(circle,rgba(70,100,230,.55),rgba(20,28,70,.55) 62%,rgba(10,14,40,.35));
-  border:1.5px dashed rgba(235,240,255,.85);box-shadow:0 0 22px rgba(120,150,255,.55),inset 0 0 18px rgba(140,170,255,.45)}
+  border:1.5px dashed rgba(235,240,255,.85);box-shadow:0 0 26px rgba(120,150,255,.55),inset 0 0 18px rgba(140,170,255,.45)}
 .holo-nucleo::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dotted rgba(235,240,255,.6)}
-.holo-nucleo span{font:600 calc(var(--hn) * .135)/1.1 "Montserrat",var(--body);letter-spacing:.16em;text-transform:uppercase;color:#fff;text-align:center;
+.holo-nucleo span{font:600 calc(var(--hn) * .13)/1.1 "Montserrat",var(--body);letter-spacing:.16em;text-transform:uppercase;color:#fff;text-align:center;
   text-shadow:0 0 10px rgba(150,180,255,.9)}
-.holo-ico{position:absolute;left:0;top:0;width:var(--hi);aspect-ratio:1;margin:calc(var(--hi) / -2) 0 0 calc(var(--hi) / -2);border-radius:50%;display:grid;place-items:center;
-  background:radial-gradient(circle,rgba(60,70,95,.7),rgba(14,16,24,.6));border:1px solid rgba(235,240,255,.8);box-shadow:0 0 16px rgba(130,160,255,.45);opacity:0;will-change:transform,opacity;
-  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.holo-ico img{width:84%;height:84%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.holo-chips{position:absolute;inset:0}
+.holo-chips .chip{position:absolute;left:0;top:0;width:var(--bw);margin:calc(var(--hi) / -2) 0 0 calc(var(--bw) / -2);min-height:0;padding:0;border:0;border-radius:0;background:none;
+  display:flex;flex-direction:column;align-items:center;gap:7px;font:600 13px/1.15 "Montserrat",var(--body);color:#EDEEF0;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.95);
+  opacity:0;will-change:transform,opacity;-webkit-tap-highlight-color:transparent}
+.holo-chips .chip .ico{position:relative;width:var(--hi);height:var(--hi);border-radius:50%;display:grid;place-items:center;flex:none;
+  background:radial-gradient(circle,rgba(60,70,95,.78),rgba(14,16,24,.72));border:1px solid rgba(235,240,255,.8);box-shadow:0 0 16px rgba(130,160,255,.45);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:transform .2s,box-shadow .2s,background .2s}
+.holo-chips .chip .ti3d{width:84%;height:84%;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.holo-chips .chip .tx{display:block;padding:0 2px}
+.holo-chips .chip .cz{display:none}
+.holo-chips .chip .ok{position:absolute;top:-3px;left:calc(50% + var(--hi) / 2 - 14px);display:none;place-items:center;width:20px;height:20px;border-radius:50%;background:#C6F135;color:#0E1104}
+.holo-chips .chip .ok .ic{display:block;width:12px;height:12px;stroke-width:3.2}
+.holo-chips .chip:hover .ico,.holo-chips .chip:focus-visible .ico{transform:scale(1.1);box-shadow:0 0 26px rgba(150,180,255,.8)}
+.holo-chips .chip:focus-visible{outline:none}
+.holo-chips .chip:focus-visible .ico{outline:3px solid #E4E6EA;outline-offset:3px}
+.holo-chips .chip[aria-pressed="true"]{color:#fff;background:none}
+.holo-chips .chip[aria-pressed="true"] .ico{background:linear-gradient(180deg,#F1F2F4,#C4C7CE);border-color:#fff;box-shadow:0 0 30px rgba(255,255,255,.55);transform:scale(1.08)}
+.holo-chips .chip[aria-pressed="true"] .ok{display:grid}
+@media (max-width:359px){ .holo-esc{--hi:48px;--hn:74px;--bw:82px} .holo-chips .chip{font-size:11.5px;gap:5px} }
 
 /* Íconos 3D de cromo en los mosaicos */
 .ti3d{display:block;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55));transition:transform .2s}
@@ -1101,8 +1116,8 @@ h2,.sub-t{background:linear-gradient(180deg,#FFFFFF 10%,#C3C6CD 95%);-webkit-bac
   .sello{display:block;right:72px;bottom:120px}
   .sello b{font-size:34px}
   .portrait::after{font-size:22px}
-  .holo{--hx:44%;--hy:78%;--hw:66%;--hr:.44;--hi:58px;--hn:104px}
-  .sello{bottom:30px}   /* bajó (antes 120 px) para no chocar con el holograma */
+  .holo-esc{--hi:84px;--hn:128px;--bw:130px;height:470px;margin-top:30px}
+  .holo-chips .chip{font-size:15px;gap:9px}
   .id{grid-area:id;align-self:center;margin-top:0;padding:30px 0 24px}
   .role{font-size:12.5px;margin-bottom:14px}
   .hero h1{font-size:clamp(96px,9.4vw,150px);line-height:1.1}
@@ -1210,7 +1225,7 @@ h2,.sub-t{background:linear-gradient(180deg,#FFFFFF 10%,#C3C6CD 95%);-webkit-bac
   <header class="hero" id="inicio">
     <div class="hero-inner">
       <div class="logo-anim" id="logoAnim"><video muted playsinline autoplay preload="auto" poster="/tarjeta/img/logo-animado-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/tarjeta/img/logo-animado.mp4" type="video/mp4"></video><div data-logo id="logoFijo"></div></div>
-      <figure class="portrait" style="margin-bottom:0"><picture id="fotoPic"><source type="image/avif" srcset="/tarjeta/img/roberto-600.avif 600w, /tarjeta/img/roberto-900.avif 900w, /tarjeta/img/roberto-1200.avif 1200w" sizes="(min-width: 1000px) 560px, 100vw"><source type="image/webp" srcset="/tarjeta/img/roberto-600.webp 600w, /tarjeta/img/roberto-900.webp 900w, /tarjeta/img/roberto-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 100vw"><img id="foto" alt="Fotografía de Roberto Rodríguez" width="1200" height="1245" fetchpriority="high" decoding="async" src="/tarjeta/img/roberto-900.jpg" srcset="/tarjeta/img/roberto-600.jpg 600w, /tarjeta/img/roberto-900.jpg 900w, /tarjeta/img/roberto-1200.jpg 1200w" sizes="(min-width: 1000px) 560px, 100vw"></picture><div class="holo" id="holo" aria-hidden="true"><div class="holo-luz"></div><div class="holo-anillo"></div><div class="holo-anillo b"></div><div class="holo-nucleo"><span>Tu<br>escudo</span></div></div><p class="sello" aria-hidden="true">Asesoría inicial<b>Sin costo</b></p></figure>
+      <figure class="portrait" style="margin-bottom:0"><picture id="fotoPic"><source type="image/avif" srcset="/tarjeta/img/roberto-600.avif 600w, /tarjeta/img/roberto-900.avif 900w, /tarjeta/img/roberto-1200.avif 1200w" sizes="(min-width: 1000px) 560px, 100vw"><source type="image/webp" srcset="/tarjeta/img/roberto-600.webp 600w, /tarjeta/img/roberto-900.webp 900w, /tarjeta/img/roberto-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 100vw"><img id="foto" alt="Fotografía de Roberto Rodríguez" width="1200" height="1245" fetchpriority="high" decoding="async" src="/tarjeta/img/roberto-900.jpg" srcset="/tarjeta/img/roberto-600.jpg 600w, /tarjeta/img/roberto-900.jpg 900w, /tarjeta/img/roberto-1200.jpg 1200w" sizes="(min-width: 1000px) 560px, 100vw"></picture><p class="sello" aria-hidden="true">Asesoría inicial<b>Sin costo</b></p></figure>
       <div class="id">
         <h1 id="nombre"></h1>
         <div class="role"><span data-c="cargo"></span><i></i><span data-c="ciudadCorta"></span></div>
@@ -1261,7 +1276,10 @@ h2,.sub-t{background:linear-gradient(180deg,#FFFFFF 10%,#C3C6CD 95%);-webkit-bac
         <p class="eyebrow">Empieza aquí</p>
         <h2 id="h-proteger">¿Qué necesitas proteger?</h2>
         <p class="lead">Una enfermedad, un accidente, la pérdida de ingresos o la llegada del retiro pueden generar incertidumbre financiera en tu familia. Toca lo que quieres proteger y cotiza aquí mismo, sin pasos de más.</p>
-        <div class="chips tiles" id="chips" role="group" aria-label="Qué necesitas proteger"></div>
+        <div class="holo-esc" id="holoEsc">
+          <div class="holo-orb" aria-hidden="true"><div class="holo-luz"></div><div class="holo-anillo"></div><div class="holo-anillo b"></div><div class="holo-nucleo"><span>Tu<br>escudo</span></div></div>
+          <div class="holo-chips" id="chips" role="group" aria-label="Qué necesitas proteger"></div>
+        </div>
         <!-- Al tocar un mosaico, public/tarjeta/cotizacion-form.js abre aquí el formulario de ese ramo, con lo que cubre (los textos salen de CONFIG.productos) -->
         <div class="ramo-panel" id="ramoPanel" hidden role="region" aria-labelledby="rp-t"></div>
         <!-- Historias por ramo (pestañas + tarjetas que se deslizan, 3 escenas cada una): las arma public/tarjeta/historias.js con CONFIG.historias -->
@@ -1887,58 +1905,6 @@ function vcardTexto() {
   if (!foto.getAttribute("src")) foto.src = IMG.foto;
   foto.alt = "Fotografía de " + C.nombre;
 
-  // Holograma de la portada: tu foto sola → núcleo «Tu escudo» → anillos → los 6 íconos de cromo salen del centro y orbitan.
-  // Una sola vez y se queda girando (una vuelta cada 40 s); solo anima con la portada a la vista. Con «reducir movimiento» aparece quieto.
-  (() => {
-    const holo = $("#holo"); if (!holo) return;
-    const ramos = ["salud", "familia", "retiro", "casa", "auto", "impuestos"];
-    const icos = ramos.map((id) => {
-      const d = document.createElement("div"); d.className = "holo-ico";
-      d.innerHTML = `<img src="/tarjeta/img/ramos-3d/${id}.webp" alt="" width="192" height="192" decoding="async">`;
-      holo.appendChild(d); return d;
-    });
-    // Todo corre con un solo reloj en JS (núcleo, luz, anillos e íconos), así la entrada va sincronizada en cualquier teléfono.
-    const luz = holo.querySelector(".holo-luz"), nucleo = holo.querySelector(".holo-nucleo"), anillos = holo.querySelectorAll(".holo-anillo");
-    const VUELTA = 40000, ENTRA = 650, PASO = 130, SALE = 750, FIN = ENTRA + 5 * PASO + SALE;   // ms: vuelta completa, 1.er ícono, separación, salida de cada ícono
-    const tramo = (t, desde, dura) => Math.min(1, Math.max(0, (t - desde) / dura));
-    const sale = (x) => 1 - (1 - x) ** 3;
-    const rebote = (x) => { const c = 1.6; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };   // llega y se pasa tantito
-    let reloj = 0, ultimo = 0, corriendo = false, visible = true, raf = 0;   // reloj: ms de animación (no avanza con la portada fuera de vista)
-    const pintar = () => {
-      const t = reloj, w = holo.clientWidth / 2, h = holo.clientHeight / 2, acostado = 1 - h / w;
-      if (t <= FIN + 50) {
-        const n = tramo(t, 0, 900), l = sale(tramo(t, 0, 1200));
-        nucleo.style.transform = `translate(-50%,-50%) scale(${(0.3 + 0.7 * rebote(n)).toFixed(3)})`; nucleo.style.opacity = tramo(t, 0, 500).toFixed(3);
-        luz.style.transform = `translate(-50%,-50%) scale(${(0.2 + 0.8 * l).toFixed(3)})`; luz.style.opacity = l.toFixed(3);
-        anillos.forEach((a, i) => { const x = tramo(t, 350 + i * 200, 1300); a.style.setProperty("--p", `${((x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2) * 100).toFixed(2)}%`); });
-      }
-      const giro = t / VUELTA * Math.PI * 2;
-      icos.forEach((el, i) => {
-        const k = tramo(t, ENTRA + i * PASO, SALE);
-        const a = giro + i * Math.PI / 3 - Math.PI / 2, s = Math.sin(a);   // s>0: delante del núcleo
-        const r = rebote(k), esc = (1 - acostado * 0.28 * (1 - s)) * (0.35 + 0.65 * k);
-        el.style.transform = `translate(${w + Math.cos(a) * w * r}px,${h + s * h * r}px) scale(${esc.toFixed(3)})`;
-        el.style.opacity = (Math.min(1, k * 2) * (1 - acostado * 0.45 * (1 - s) / 2)).toFixed(3);
-        el.style.zIndex = s > 0 ? 4 : 2;
-      });
-    };
-    const cuadro = (ahora) => {
-      raf = 0; if (!visible || document.hidden) { ultimo = 0; return; }
-      ahora = performance.now();
-      if (ultimo) reloj += Math.min(100, ahora - ultimo);   // sin brincos al volver a la pestaña
-      ultimo = ahora; pintar(); raf = requestAnimationFrame(cuadro);
-    };
-    const seguir = () => { if (!raf && corriendo) raf = requestAnimationFrame(cuadro); };
-    const arrancar = () => {
-      if (reducido) { holo.classList.add("on"); reloj = FIN; return pintar(); }
-      setTimeout(() => { pintar(); holo.classList.add("on"); corriendo = true; seguir(); }, 1400);
-    };
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; seguir(); }).observe(holo.parentElement);
-    document.addEventListener("visibilitychange", seguir);
-    addEventListener("resize", () => { if (!raf) pintar(); });
-    if (foto.complete) arrancar(); else { foto.addEventListener("load", arrancar, { once: true }); foto.addEventListener("error", arrancar, { once: true }); }
-  })();
-
   // Botones principales
   const tel = "tel:" + C.telefonoIntl;
   $("#waHero").href = $("#waDock").href = wa(C.mensajes.hola);
@@ -2114,6 +2080,70 @@ function vcardTexto() {
   const tileIco = (t) => tile3d.has(t.id) ? `<img class="ti3d" src="/tarjeta/img/ramos-3d/${t.id}.webp" alt="" width="192" height="192" decoding="async">` : tileSvg[t.id] ? `<svg class="ti ti-${t.id}" viewBox="0 0 64 64" aria-hidden="true">${tileSvg[t.id]}</svg>` : ic(t.icono || "shield");
   $("#chips").innerHTML = C.intereses.map((t) => `<button type="button" class="chip" aria-pressed="false" data-v="${esc(t.id)}"><span class="ico">${tileIco(t)}</span><span class="tx">${esc(t.texto)}</span><span class="cz" aria-hidden="true"></span><span class="ok">${ic("check")}</span></button>`).join("");
   $("#waAsesoria").href = wa(C.mensajes.asesoria);   // cotizacion-form.js le suma lo que marquen en los mosaicos
+
+  // Holograma de «¿Qué necesitas proteger?»: al llegar a la sección surge el núcleo «Tu escudo», se dibujan los anillos y los 6 ramos
+  // salen del centro y quedan girando (una vuelta cada 48 s). El giro se frena con el mouse encima, al tocar (5 s), con el teclado
+  // o mientras hay un ramo elegido. Un solo reloj en JS para todo. Con «reducir movimiento» aparece armado y quieto.
+  (() => {
+    const caja = $("#holoEsc"), chips = [...document.querySelectorAll("#chips .chip")];
+    if (!caja || !chips.length) return;
+    const luz = caja.querySelector(".holo-luz"), nucleo = caja.querySelector(".holo-nucleo"), anillos = caja.querySelectorAll(".holo-anillo");
+    const VUELTA = 48000, ENTRA = 650, PASO = 130, SALE = 750, FIN = ENTRA + (chips.length - 1) * PASO + SALE, NOMBRE = 34;
+    const tramo = (t, desde, dura) => Math.min(1, Math.max(0, (t - desde) / dura));
+    const sale = (x) => 1 - (1 - x) ** 3;
+    const rebote = (x) => { const c = 1.6; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+    let ent = 0, giro = 0, vel = 1, ultimo = 0, empezo = false, visible = false, raf = 0, encima = false, foco = false, tocado = 0, rx = 0, ry = 0, cx = 0, cy = 0;
+    const medir = () => {
+      const cs = getComputedStyle(caja), hi = parseFloat(cs.getPropertyValue("--hi")), bw = parseFloat(cs.getPropertyValue("--bw")), W = caja.clientWidth;
+      rx = Math.max(60, (W - bw) / 2); ry = Math.round(rx * (W < 600 ? 0.9 : 0.46));   // en celular casi círculo: así caben los nombres
+      caja.style.height = `${Math.round(ry * 2 + hi + NOMBRE + 10)}px`;
+      cx = W / 2; cy = hi / 2 + ry + 4;
+      caja.style.setProperty("--rx", `${rx}px`); caja.style.setProperty("--ry", `${ry}px`); caja.style.setProperty("--cx", `${cx}px`); caja.style.setProperty("--cy", `${cy}px`);
+    };
+    const pintar = () => {
+      const t = ent;
+      if (t <= FIN + 50) {
+        const l = sale(tramo(t, 0, 1200));
+        nucleo.style.transform = `translate(-50%,-50%) scale(${(0.3 + 0.7 * rebote(tramo(t, 0, 900))).toFixed(3)})`; nucleo.style.opacity = tramo(t, 0, 500).toFixed(3);
+        luz.style.transform = `translate(-50%,-50%) scale(${(0.2 + 0.8 * l).toFixed(3)})`; luz.style.opacity = l.toFixed(3);
+        anillos.forEach((a, i) => { const x = tramo(t, 350 + i * 200, 1300); a.style.setProperty("--p", `${((x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2) * 100).toFixed(2)}%`); });
+      }
+      const g = giro / VUELTA * Math.PI * 2;
+      chips.forEach((el, i) => {
+        const k = tramo(t, ENTRA + i * PASO, SALE);
+        const a = g + i * Math.PI * 2 / chips.length - Math.PI / 2, s = Math.sin(a);   // s>0: adelante
+        const r = rebote(k), esc = (1 - 0.12 * (1 - s) / 2) * (0.35 + 0.65 * k);
+        el.style.transform = `translate(${(cx + Math.cos(a) * rx * r).toFixed(1)}px,${(cy + s * ry * r).toFixed(1)}px) scale(${esc.toFixed(3)})`;
+        el.style.opacity = (Math.min(1, k * 2) * (1 - 0.2 * (1 - s) / 2)).toFixed(3);
+        el.style.zIndex = String(Math.round(10 + s * 5));
+      });
+    };
+    const frenado = () => encima || foco || performance.now() < tocado || chips.some((c) => c.getAttribute("aria-pressed") === "true");
+    const cuadro = () => {
+      raf = 0; if (!visible || document.hidden) { ultimo = 0; return; }
+      const ahora = performance.now(), dt = ultimo ? Math.min(100, ahora - ultimo) : 0;
+      ultimo = ahora; ent += dt;
+      const meta = frenado() ? 0 : 1;
+      vel += (meta - vel) * Math.min(1, dt / 250); if (Math.abs(meta - vel) < 0.01) vel = meta;   // frena y arranca suave
+      giro += dt * vel;
+      pintar(); raf = requestAnimationFrame(cuadro);
+    };
+    const seguir = () => { if (!raf && empezo && visible && !reducido) raf = requestAnimationFrame(cuadro); };
+    medir(); pintar();
+    if (reducido) { ent = FIN; pintar(); }
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !empezo) empezo = true;
+      seguir();
+    }, { threshold: 0.3 }).observe(caja);
+    caja.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") encima = true; });
+    caja.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") encima = false; });
+    caja.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") tocado = performance.now() + 5000; });
+    caja.addEventListener("focusin", () => { foco = true; });
+    caja.addEventListener("focusout", () => { foco = false; });
+    document.addEventListener("visibilitychange", seguir);
+    addEventListener("resize", () => { medir(); pintar(); });
+  })();
 
   // Testimonios (carrusel) + historia completa en una ventana
   $("#quotes").innerHTML = C.testimonios.map((t, i) => {
