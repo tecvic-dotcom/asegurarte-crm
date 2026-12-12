@@ -1036,6 +1036,29 @@ h2,.sub-t{background:linear-gradient(180deg,#FFFFFF 10%,#C3C6CD 95%);-webkit-bac
   border-left-color:transparent;border-bottom-color:transparent;transform:rotate(12deg);pointer-events:none}
 .portrait::after{content:"✦";position:absolute;z-index:2;right:13%;top:38%;font-size:18px;line-height:1;color:rgba(255,255,255,.75);pointer-events:none}
 
+/* Holograma de la portada (2026-12-11): la foto queda igual; ~1.4 s después surge un núcleo de luz «Tu escudo» a la altura del pecho,
+   se dibujan los anillos y los 6 íconos de cromo de los ramos salen del centro y quedan orbitando despacio. Una sola vez; no se repite.
+   Medidas en variables: --hx/--hy centro, --hw ancho de la órbita, --hr alto/ancho (más chico = órbita más acostada), --hi tamaño del ícono, --hn núcleo. */
+.holo{--hx:50%;--hy:61%;--hw:82%;--hr:.27;--hi:42px;--hn:70px;position:absolute;z-index:1;left:var(--hx);top:var(--hy);width:var(--hw);aspect-ratio:1 / var(--hr);
+  transform:translate(-50%,-50%);pointer-events:none;visibility:hidden}
+.holo.on{visibility:visible}
+.holo-luz{position:absolute;left:50%;top:50%;width:calc(var(--hn) * 3.2);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.2);opacity:0;
+  background:radial-gradient(closest-side,rgba(130,160,255,.55),rgba(90,120,255,.18) 55%,transparent)}
+.holo-anillo{--p:0%;position:absolute;inset:0;border-radius:50%;border:1px dashed rgba(225,232,255,.55);
+  -webkit-mask:conic-gradient(from 90deg,#000 var(--p),transparent 0);mask:conic-gradient(from 90deg,#000 var(--p),transparent 0)}
+.holo-anillo.b{inset:9%;border:1px solid rgba(225,232,255,.16)}
+.holo-nucleo{position:absolute;z-index:3;left:50%;top:50%;width:var(--hn);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  transform:translate(-50%,-50%) scale(.3);opacity:0;
+  background:radial-gradient(circle,rgba(70,100,230,.55),rgba(20,28,70,.55) 62%,rgba(10,14,40,.35));
+  border:1.5px dashed rgba(235,240,255,.85);box-shadow:0 0 22px rgba(120,150,255,.55),inset 0 0 18px rgba(140,170,255,.45)}
+.holo-nucleo::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dotted rgba(235,240,255,.6)}
+.holo-nucleo span{font:600 calc(var(--hn) * .135)/1.1 "Montserrat",var(--body);letter-spacing:.16em;text-transform:uppercase;color:#fff;text-align:center;
+  text-shadow:0 0 10px rgba(150,180,255,.9)}
+.holo-ico{position:absolute;left:0;top:0;width:var(--hi);aspect-ratio:1;margin:calc(var(--hi) / -2) 0 0 calc(var(--hi) / -2);border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(60,70,95,.7),rgba(14,16,24,.6));border:1px solid rgba(235,240,255,.8);box-shadow:0 0 16px rgba(130,160,255,.45);opacity:0;will-change:transform,opacity;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.holo-ico img{width:84%;height:84%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+
 /* Íconos 3D de cromo en los mosaicos */
 .ti3d{display:block;width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55));transition:transform .2s}
 .tiles .chip:hover .ti3d{transform:translateY(-2px) scale(1.04)}
@@ -1078,6 +1101,8 @@ h2,.sub-t{background:linear-gradient(180deg,#FFFFFF 10%,#C3C6CD 95%);-webkit-bac
   .sello{display:block;right:72px;bottom:120px}
   .sello b{font-size:34px}
   .portrait::after{font-size:22px}
+  .holo{--hx:44%;--hy:78%;--hw:66%;--hr:.44;--hi:58px;--hn:104px}
+  .sello{bottom:30px}   /* bajó (antes 120 px) para no chocar con el holograma */
   .id{grid-area:id;align-self:center;margin-top:0;padding:30px 0 24px}
   .role{font-size:12.5px;margin-bottom:14px}
   .hero h1{font-size:clamp(96px,9.4vw,150px);line-height:1.1}
@@ -1185,7 +1210,7 @@ h2,.sub-t{background:linear-gradient(180deg,#FFFFFF 10%,#C3C6CD 95%);-webkit-bac
   <header class="hero" id="inicio">
     <div class="hero-inner">
       <div class="logo-anim" id="logoAnim"><video muted playsinline autoplay preload="auto" poster="/tarjeta/img/logo-animado-poster.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/tarjeta/img/logo-animado.mp4" type="video/mp4"></video><div data-logo id="logoFijo"></div></div>
-      <figure class="portrait" style="margin-bottom:0"><picture id="fotoPic"><source type="image/avif" srcset="/tarjeta/img/roberto-600.avif 600w, /tarjeta/img/roberto-900.avif 900w, /tarjeta/img/roberto-1200.avif 1200w" sizes="(min-width: 1000px) 560px, 100vw"><source type="image/webp" srcset="/tarjeta/img/roberto-600.webp 600w, /tarjeta/img/roberto-900.webp 900w, /tarjeta/img/roberto-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 100vw"><img id="foto" alt="Fotografía de Roberto Rodríguez" width="1200" height="1245" fetchpriority="high" decoding="async" src="/tarjeta/img/roberto-900.jpg" srcset="/tarjeta/img/roberto-600.jpg 600w, /tarjeta/img/roberto-900.jpg 900w, /tarjeta/img/roberto-1200.jpg 1200w" sizes="(min-width: 1000px) 560px, 100vw"></picture><p class="sello" aria-hidden="true">Asesoría inicial<b>Sin costo</b></p></figure>
+      <figure class="portrait" style="margin-bottom:0"><picture id="fotoPic"><source type="image/avif" srcset="/tarjeta/img/roberto-600.avif 600w, /tarjeta/img/roberto-900.avif 900w, /tarjeta/img/roberto-1200.avif 1200w" sizes="(min-width: 1000px) 560px, 100vw"><source type="image/webp" srcset="/tarjeta/img/roberto-600.webp 600w, /tarjeta/img/roberto-900.webp 900w, /tarjeta/img/roberto-1200.webp 1200w" sizes="(min-width: 1000px) 560px, 100vw"><img id="foto" alt="Fotografía de Roberto Rodríguez" width="1200" height="1245" fetchpriority="high" decoding="async" src="/tarjeta/img/roberto-900.jpg" srcset="/tarjeta/img/roberto-600.jpg 600w, /tarjeta/img/roberto-900.jpg 900w, /tarjeta/img/roberto-1200.jpg 1200w" sizes="(min-width: 1000px) 560px, 100vw"></picture><div class="holo" id="holo" aria-hidden="true"><div class="holo-luz"></div><div class="holo-anillo"></div><div class="holo-anillo b"></div><div class="holo-nucleo"><span>Tu<br>escudo</span></div></div><p class="sello" aria-hidden="true">Asesoría inicial<b>Sin costo</b></p></figure>
       <div class="id">
         <h1 id="nombre"></h1>
         <div class="role"><span data-c="cargo"></span><i></i><span data-c="ciudadCorta"></span></div>
@@ -1861,6 +1886,58 @@ function vcardTexto() {
   const foto = $("#foto");
   if (!foto.getAttribute("src")) foto.src = IMG.foto;
   foto.alt = "Fotografía de " + C.nombre;
+
+  // Holograma de la portada: tu foto sola → núcleo «Tu escudo» → anillos → los 6 íconos de cromo salen del centro y orbitan.
+  // Una sola vez y se queda girando (una vuelta cada 40 s); solo anima con la portada a la vista. Con «reducir movimiento» aparece quieto.
+  (() => {
+    const holo = $("#holo"); if (!holo) return;
+    const ramos = ["salud", "familia", "retiro", "casa", "auto", "impuestos"];
+    const icos = ramos.map((id) => {
+      const d = document.createElement("div"); d.className = "holo-ico";
+      d.innerHTML = `<img src="/tarjeta/img/ramos-3d/${id}.webp" alt="" width="192" height="192" decoding="async">`;
+      holo.appendChild(d); return d;
+    });
+    // Todo corre con un solo reloj en JS (núcleo, luz, anillos e íconos), así la entrada va sincronizada en cualquier teléfono.
+    const luz = holo.querySelector(".holo-luz"), nucleo = holo.querySelector(".holo-nucleo"), anillos = holo.querySelectorAll(".holo-anillo");
+    const VUELTA = 40000, ENTRA = 650, PASO = 130, SALE = 750, FIN = ENTRA + 5 * PASO + SALE;   // ms: vuelta completa, 1.er ícono, separación, salida de cada ícono
+    const tramo = (t, desde, dura) => Math.min(1, Math.max(0, (t - desde) / dura));
+    const sale = (x) => 1 - (1 - x) ** 3;
+    const rebote = (x) => { const c = 1.6; return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };   // llega y se pasa tantito
+    let reloj = 0, ultimo = 0, corriendo = false, visible = true, raf = 0;   // reloj: ms de animación (no avanza con la portada fuera de vista)
+    const pintar = () => {
+      const t = reloj, w = holo.clientWidth / 2, h = holo.clientHeight / 2, acostado = 1 - h / w;
+      if (t <= FIN + 50) {
+        const n = tramo(t, 0, 900), l = sale(tramo(t, 0, 1200));
+        nucleo.style.transform = `translate(-50%,-50%) scale(${(0.3 + 0.7 * rebote(n)).toFixed(3)})`; nucleo.style.opacity = tramo(t, 0, 500).toFixed(3);
+        luz.style.transform = `translate(-50%,-50%) scale(${(0.2 + 0.8 * l).toFixed(3)})`; luz.style.opacity = l.toFixed(3);
+        anillos.forEach((a, i) => { const x = tramo(t, 350 + i * 200, 1300); a.style.setProperty("--p", `${((x < 0.5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2) * 100).toFixed(2)}%`); });
+      }
+      const giro = t / VUELTA * Math.PI * 2;
+      icos.forEach((el, i) => {
+        const k = tramo(t, ENTRA + i * PASO, SALE);
+        const a = giro + i * Math.PI / 3 - Math.PI / 2, s = Math.sin(a);   // s>0: delante del núcleo
+        const r = rebote(k), esc = (1 - acostado * 0.28 * (1 - s)) * (0.35 + 0.65 * k);
+        el.style.transform = `translate(${w + Math.cos(a) * w * r}px,${h + s * h * r}px) scale(${esc.toFixed(3)})`;
+        el.style.opacity = (Math.min(1, k * 2) * (1 - acostado * 0.45 * (1 - s) / 2)).toFixed(3);
+        el.style.zIndex = s > 0 ? 4 : 2;
+      });
+    };
+    const cuadro = (ahora) => {
+      raf = 0; if (!visible || document.hidden) { ultimo = 0; return; }
+      ahora = performance.now();
+      if (ultimo) reloj += Math.min(100, ahora - ultimo);   // sin brincos al volver a la pestaña
+      ultimo = ahora; pintar(); raf = requestAnimationFrame(cuadro);
+    };
+    const seguir = () => { if (!raf && corriendo) raf = requestAnimationFrame(cuadro); };
+    const arrancar = () => {
+      if (reducido) { holo.classList.add("on"); reloj = FIN; return pintar(); }
+      setTimeout(() => { pintar(); holo.classList.add("on"); corriendo = true; seguir(); }, 1400);
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; seguir(); }).observe(holo.parentElement);
+    document.addEventListener("visibilitychange", seguir);
+    addEventListener("resize", () => { if (!raf) pintar(); });
+    if (foto.complete) arrancar(); else { foto.addEventListener("load", arrancar, { once: true }); foto.addEventListener("error", arrancar, { once: true }); }
+  })();
 
   // Botones principales
   const tel = "tel:" + C.telefonoIntl;
